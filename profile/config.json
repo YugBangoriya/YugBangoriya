@@ -1,0 +1,88 @@
+{
+  "username": "YugBangoriya",
+  "name": "Yug Bangoriya",
+  "shortName": "YUG",
+  "role": "Product thinker. AI builder.",
+  "location": "Ahmedabad, India",
+  "education": "BSc Computer Science and Entrepreneurship, Ahmedabad University",
+  "tagline": "the only way to learn is by doing",
+  "photo": "profile/avatar.png",
+  "photoCrop": null,
+  "about": [
+    { "message": "feat: build VisionGrid, a multi-camera number plate tracker for SIH 2026", "date": "now" },
+    { "message": "research: compare VADER and RoBERTa sentiment models for a UGRP", "date": "this term" },
+    { "message": "ship: URL Manager v2 with Supabase auth, live on Vercel", "date": "Nov 2026" },
+    { "message": "ship: SGA Software, a 12-module PWA for a real CNG business", "date": "May 2026" },
+    { "message": "init: BSc Computer Science and Entrepreneurship, Ahmedabad University", "date": "2024" }
+  ],
+  "stack": [
+    { "name": "Claude", "icon": "siClaude" },
+    { "name": "ChatGPT", "icon": "chat" },
+    { "name": "Gemini", "icon": "siGooglegemini" },
+    { "name": "n8n", "icon": "siN8n" },
+    { "name": "Firebase", "icon": "siFirebase" },
+    { "name": "Supabase", "icon": "siSupabase" },
+    { "name": "Vercel", "icon": "siVercel" },
+    { "name": "GitHub", "icon": "siGithub" },
+    { "name": "JavaScript", "icon": "siJavascript" },
+    { "name": "Python", "icon": "siPython" },
+    { "name": "React", "icon": "siReact" },
+    { "name": "Vite", "icon": "siVite" },
+    { "name": "Pandas", "icon": "siPandas" },
+    { "name": "scikit-learn", "icon": "siScikitlearn" },
+    { "name": "Figma", "icon": "siFigma" },
+    { "name": "Canva", "icon": "canva" }
+  ],
+  "projectsTitle": "Things I have shipped",
+  "projectsSubtitle": "Real systems for real users. Click a card to open the repo.",
+  "projects": [
+    {
+      "name": "SGA Software",
+      "link": "https://github.com/YugBangoriya/SGA-Software",
+      "description": "A 12-module business management PWA for a real CNG fitment center in Rajkot. CRM, inventory, invoicing, quotations and profit reports, built solo through prompt engineering.",
+      "meta": "JavaScript",
+      "tags": ["PWA", "Firebase", "RBAC"],
+      "status": "live",
+      "screenshot": "profile/shots/sga.png"
+    },
+    {
+      "name": "URL Manager",
+      "link": "https://github.com/YugBangoriya/URL-Manager",
+      "description": "A personal link manager: sheets, folders and links, with a private admin login and a read-only viewer mode for everyone else. Supabase, Vite and Vercel at zero cost.",
+      "meta": "JavaScript",
+      "tags": ["Supabase", "Vite", "Vercel"],
+      "status": "live",
+      "screenshot": "profile/shots/url-manager.png"
+    },
+    {
+      "name": "VisionGrid",
+      "link": null,
+      "description": "A city-wide AI platform that links number plate sightings across cameras to rebuild vehicle routes and traffic patterns. Our Smart India Hackathon 2026 idea.",
+      "meta": "Smart India Hackathon 2026",
+      "tags": ["YOLOv8", "ANPR", "GIS"],
+      "status": "in progress",
+      "screenshot": null
+    },
+    {
+      "name": "Sentiment Analyser",
+      "link": null,
+      "description": "An undergraduate research project comparing rule-based (VADER) and transformer (RoBERTa) sentiment models on student feedback. A group project at Ahmedabad University.",
+      "meta": "UGRP",
+      "tags": ["NLP", "VADER", "RoBERTa"],
+      "status": "in progress",
+      "screenshot": null
+    }
+  ],
+  "links": [
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/yugbangoriya/", "icon": "linkedin" },
+    { "label": "Instagram", "url": "https://www.instagram.com/notsocasualyug/", "icon": "siInstagram" },
+    { "label": "Portfolio", "url": "https://sites.google.com/view/yug-bangoriya/home", "icon": "globe" },
+    { "label": "Medium", "url": "https://medium.com/@yugbangoriya", "icon": "siMedium" },
+    { "label": "Email", "url": "mailto:yugbangoriya@gmail.com", "icon": "mail" }
+  ],
+  "note": {
+    "text": "Looking for my Ahmedabad University curriculum projects? They are not hosted on GitHub. Visit my portfolio website to explore them.",
+    "linkText": "portfolio website",
+    "url": "https://sites.google.com/view/yug-bangoriya/home"
+  }
+}
