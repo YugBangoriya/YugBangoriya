@@ -20,12 +20,12 @@ const THEMES = {
   light: {
     card: '#FBF3EC', border: '#EBD5C5', text: '#2A140B', muted: '#85685A',
     sq: ['#F1E2DA', '#F2C7A6', '#E08E5B', '#B7410E', '#6E2507'],
-    ink: '#B7410E', nameLevel: 3, glint: '#FFFFFF',
+    ink: '#B7410E', nameLevel: 3, glint: '#FFFFFF', blank: '#F1E2DA',
   },
   dark: {
     card: '#020101', border: '#2E1B12', text: '#F7ECE4', muted: '#A89187',
     sq: ['#1C0F0A', '#4B1E0C', '#80310A', '#B7410E', '#F0763A'],
-    ink: '#F0763A', nameLevel: 4, glint: '#FFE3D0',
+    ink: '#F0763A', nameLevel: 4, glint: '#FFE3D0', blank: '#0A0605',
   },
 };
 
@@ -152,7 +152,7 @@ class Card {
       '.go{transform-origin:50% 0}.rv{transform-origin:100% 50%;transform:scaleX(0)}.gl{opacity:0}' +
       [...this.kf.entries()].map(([name, k]) => `${k}.${name}{animation-name:${name}}`).join('') +
       '@media (prefers-reduced-motion:reduce){.a{animation:none!important}}';
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(this.label)}"><title>${esc(this.label)}</title><style>${css}</style><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16" fill="${t.card}" stroke="${t.border}" stroke-width="2"/>${this.body.join('')}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(this.label)}"><title>${esc(this.label)}</title><style>${css}</style><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16" fill="${t.card}" stroke="${t.border}" stroke-width="2"/>${this.body.join('')}</svg>`;
   }
 }
 
@@ -306,13 +306,10 @@ function drawHeader(c, ctx) {
   const offC = Math.floor((cols - nm.cols) / 2); const offR = Math.floor((rows - 7) / 2);
   const gx0 = 430; const gy0 = 34; const sz = pitch - 3;
   const nameSet = new Set(nm.cells.map((k) => `${k.x + offC},${k.y + offR}`));
-  const r = rng('header-bg'); const staticSq = [];
+  const staticSq = [];
   for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
     if (nameSet.has(`${gx},${gy}`)) continue;
-    const q = r(); const lvl = q < 0.55 ? 0 : q < 0.85 ? 1 : 2; // kept dim so the name stands out
-    const sq = c.square(gx0 + gx * pitch, gy0 + gy * pitch, sz, t.sq[lvl], 3);
-    if (lvl === 0) staticSq.push(sq);
-    else c.add(`<g class="${c.anim('pop', 0.15 + gx * 0.035)}">${sq}</g>`);
+    staticSq.push(c.square(gx0 + gx * pitch, gy0 + gy * pitch, sz, t.blank, 3));
   }
   c.add(`<g>${staticSq.join('')}</g>`);
   const sweep = [];
@@ -324,9 +321,10 @@ function drawHeader(c, ctx) {
   c.add(sweep.join(''));
 
   // --- role, location, tagline
-  c.add(`<g class="${c.anim('lit', 0.9)}">${c.text(gx0, 330, cfg.role, { font: 'head', size: 28 })}</g>`);
-  c.add(`<g class="${c.anim('lit', 1.1)}">${c.text(gx0, 358, `${cfg.location}  |  ${cfg.education}`, { size: 14, fill: t.muted })}</g>`);
-  c.add(`<g class="${c.anim('lit', 1.3)}">${c.text(gx0, 386, `// ${cfg.tagline}`, { font: 'monoB', size: 14, fill: t.ink })}</g>`);
+  c.add(`<g class="${c.anim('lit', 0.9)}">${c.text(gx0, 318, cfg.role, { font: 'head', size: 26 })}</g>`);
+  c.add(`<g class="${c.anim('lit', 1.05)}">${c.text(gx0, 345, cfg.roleSub, { font: 'monoB', size: 16 })}</g>`);
+  c.add(`<g class="${c.anim('lit', 1.2)}">${c.text(gx0, 371, `${cfg.location}  |  ${cfg.education}`, { size: 14, fill: t.muted })}</g>`);
+  c.add(`<g class="${c.anim('lit', 1.35)}">${c.text(gx0, 396, `// ${cfg.tagline}`, { font: 'monoB', size: 14, fill: t.ink })}</g>`);
 }
 
 function drawAbout(c) {
@@ -474,36 +472,57 @@ function chip(c, x, y, str, o = {}) {
   return { w, svg: `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="24" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>${c.text(x + w / 2, y + 16, str, { font, size: 12, fill: color, anchor: 'middle' })}` };
 }
 
-function drawProject(c, ctx, p, grid) {
+function drawProject(c, ctx, p, g) {
   const t = c.t; const cols = 56; const rows = 15; const pitch = 10.5;
-  const groups = new Map(); const empties = [];
-  grid.forEach((v, i) => {
-    const gx = i % cols; const gy = Math.floor(i / cols); const lvl = v === null ? 0 : Math.max(0, Math.min(4, Math.round(Math.pow(v, 1.15) * 4)));
-    const sq = c.square(21 + gx * pitch, 22 + gy * pitch, 9, t.sq[lvl], 2);
-    if (lvl === 0) { empties.push(sq); return; }
-    const d = gx + gy; if (!groups.has(d)) groups.set(d, []); groups.get(d).push(sq);
-  });
-  c.add(`<g>${empties.join('')}</g>`);
-  for (const [d, arr] of [...groups.entries()].sort((a, b) => a[0] - b[0])) c.add(`<g class="${c.anim('lit', 0.1 + d * 0.02)}">${arr.join('')}</g>`);
+  const th = g.thumbH; const dy = th - 157.5;
+  if (g.image) {
+    // the screenshot is shown exactly as it is, not redrawn as squares
+    c.add(`<clipPath id="shot"><rect x="21" y="22" width="588" height="${n1(th)}" rx="8"/></clipPath>`);
+    c.add(`<g class="${c.anim('lit', 0.1)}"><image xlink:href="data:image/jpeg;base64,${g.image}" x="21" y="22" width="588" height="${n1(th)}" preserveAspectRatio="none" clip-path="url(#shot)"/><rect x="21" y="22" width="588" height="${n1(th)}" rx="8" fill="none" stroke="${t.border}" stroke-width="1.5"/></g>`);
+  } else {
+    const groups = new Map(); const empties = [];
+    g.grid.forEach((v, i) => {
+      const gx = i % cols; const gy = Math.floor(i / cols); const lvl = v === null ? 0 : Math.max(0, Math.min(4, Math.round(Math.pow(v, 1.15) * 4)));
+      const sq = c.square(21 + gx * pitch, 22 + gy * pitch, 9, t.sq[lvl], 2);
+      if (lvl === 0) { empties.push(sq); return; }
+      const d = gx + gy; if (!groups.has(d)) groups.set(d, []); groups.get(d).push(sq);
+    });
+    c.add(`<g>${empties.join('')}</g>`);
+    for (const [d, arr] of [...groups.entries()].sort((a, b) => a[0] - b[0])) c.add(`<g class="${c.anim('lit', 0.1 + d * 0.02)}">${arr.join('')}</g>`);
+  }
 
   const live = p.status === 'live';
   const st = chip(c, 0, 0, p.status, { fill: live ? t.ink : 'none', stroke: live ? t.ink : t.border, color: live ? t.card : t.muted, font: 'monoB' });
-  let body = c.text(24, 224, p.name, { font: 'head', size: 24 });
-  body += `<g transform="translate(${n1(630 - 24 - st.w)} 204)">${st.svg}</g>`;
-  wrap(p.description, 66).slice(0, 4).forEach((ln, i) => { body += c.text(24, 256 + i * 21, ln, { size: 14, fill: t.muted }); });
+  let body = c.text(24, 224 + dy, p.name, { font: 'head', size: 24 });
+  body += `<g transform="translate(${n1(630 - 24 - st.w)} ${n1(204 + dy)})">${st.svg}</g>`;
+  wrap(p.description, 66).slice(0, 4).forEach((ln, i) => { body += c.text(24, 256 + dy + i * 21, ln, { size: 14, fill: t.muted }); });
   c.add(`<g class="${c.anim('lit', 1.0)}">${body}</g>`);
 
-  let foot = c.square(24, 348, 10, t.ink, 2) + c.text(42, 358, p.meta, { font: 'monoB', size: 13 });
+  let foot = c.square(24, 348 + dy, 10, t.ink, 2) + c.text(42, 358 + dy, p.meta, { font: 'monoB', size: 13 });
   let x = 42 + p.meta.length * 7.8 + 22;
-  for (const tag of p.tags || []) { const ch = chip(c, x, 342, tag); foot += ch.svg; x += ch.w + 8; }
+  for (const tag of p.tags || []) { const ch = chip(c, x, 342 + dy, tag); foot += ch.svg; x += ch.w + 8; }
   c.add(`<g class="${c.anim('lit', 1.4)}">${foot}</g>`);
 }
 
+const BRAND = {
+  linkedin: { color: '#0A66C2' },
+  siInstagram: { color: 'url(#ig)', accent: '#E4405F' },
+  globe: { color: '#4285F4' },
+  siMedium: { light: '#000000', dark: '#FFFFFF' },
+  siGmail: { color: '#EA4335' },
+};
+function linkedinMark(x, y, size) {
+  const k = n1((size / 24) * 100) / 100;
+  return `<g transform="translate(${n1(x)} ${n1(y)}) scale(${k})"><rect width="24" height="24" rx="4.5" fill="#0A66C2"/><circle cx="7.2" cy="7.4" r="1.8" fill="#fff"/><rect x="5.5" y="9.8" width="3.4" height="8.7" fill="#fff"/><path fill="#fff" d="M10.6 9.8h3.2v1.3c.5-.9 1.6-1.6 3.1-1.6 3 0 3.6 2 3.6 4.5v4.5h-3.3v-4c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4v4.1h-3.3z"/></g>`;
+}
 function drawLink(c, l, i) {
-  const t = c.t;
-  c.add(`<g class="${c.anim('pop', 0.1 + i * 0.12)}">${icon(l.icon, 18, 20, 24, t.ink)}</g>`);
+  const t = c.t; const brand = BRAND[l.icon] || { color: t.ink };
+  const color = brand.color || brand[c.theme]; const accent = brand.accent || (brand.color && !brand.color.startsWith('url') ? brand.color : color);
+  c.add('<defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".25" stop-color="#FA7E1E"/><stop offset=".5" stop-color="#D62976"/><stop offset=".75" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs>');
+  const mark = l.icon === 'linkedin' ? linkedinMark(18, 20, 24) : icon(l.icon, 18, 20, 24, color);
+  c.add(`<g class="${c.anim('pop', 0.1 + i * 0.12)}">${mark}</g>`);
   c.add(`<g class="${c.anim('lit', 0.3 + i * 0.12)}">${c.text(54, 37, l.label, { font: 'monoB', size: 15 })}</g>`);
-  [1, 2, 3].forEach((s, k) => c.add(`<g class="${c.anim('pop', 0.5 + i * 0.12 + k * 0.1)}">${c.square(54 + k * 11, 46, 7, t.sq[s + (c.theme === 'dark' ? 1 : 0)], 1.8)}</g>`));
+  [0.4, 0.7, 1].forEach((o, k) => c.add(`<g class="${c.anim('pop', 0.5 + i * 0.12 + k * 0.1)}">${c.square(54 + k * 11, 46, 7, accent, 1.8, ` fill-opacity="${o}"`)}</g>`));
 }
 
 function drawFooter(c) {
@@ -531,21 +550,25 @@ async function main() {
   const grids = [];
   for (const p of projects) {
     const f = p.screenshot ? path.join(ROOT, p.screenshot) : null;
-    if (f && fs.existsSync(f)) grids.push(await loadGrid(f, 56, 15, null));
-    else grids.push(noiseGrid('project-' + p.name, 56, 15));
+    if (f && fs.existsSync(f)) {
+      const meta = await sharp(f).metadata();
+      const thumbH = Math.min(330, Math.max(157.5, (588 * meta.height) / meta.width));
+      const buf = await sharp(f).resize(1176, Math.round(thumbH * 2), { fit: 'cover', position: p.screenshotPosition || 'top' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+      grids.push({ image: buf.toString('base64'), thumbH });
+    } else grids.push({ grid: noiseGrid('project-' + p.name, 56, 15), thumbH: 157.5 });
   }
 
   const s = data.stats.v;
   const rowsStack = Math.ceil(Math.min(cfg.stack.length, 16) / 8);
   const defs = [
-    { id: 'header', w: 1280, h: 420, T: 13, label: `${cfg.name}. ${cfg.role} ${cfg.location}.`, draw: (c) => drawHeader(c, ctx) },
+    { id: 'header', w: 1280, h: 420, T: 13, label: `${cfg.name}. ${cfg.role}. ${cfg.roleSub}. ${cfg.location}.`, draw: (c) => drawHeader(c, ctx) },
     { id: 'about', w: 1280, h: 92 + cfg.about.length * 62 + 6, T: 12, label: `About, as a git log: ${cfg.about.map((a) => a.message).join('; ')}.`, draw: drawAbout },
     { id: 'stack', w: 1280, h: 76 + rowsStack * 152 + 20, T: 12, label: `Stack: ${cfg.stack.map((x) => x.name).join(', ')}.`, draw: drawStack },
     { id: 'stats', w: 630, h: 340, T: 11, label: `Stats${data.stats.sample ? ' (sample data)' : ''}: ${fmtNum(s.commits)} commits, ${s.prs} pull requests, ${s.issues} issues, ${s.stars} stars, ${s.repos} repositories.`, draw: (c) => drawStats(c, ctx) },
     { id: 'languages', w: 630, h: 340, T: 11, label: `Languages${data.languages.sample ? ' (sample data)' : ''}: ${data.languages.list.slice(0, 4).map((l) => l.name).join(', ')}.`, draw: (c) => drawLanguages(c, ctx) },
     { id: 'streak', w: 1280, h: 320, T: 14, label: `Contribution streak${data.calendar.sample ? ' (sample data)' : ''}: ${fmtNum(data.calendar.total)} contributions in the last year.`, draw: (c) => drawStreak(c, ctx) },
     { id: 'projects-title', w: 1280, h: 150, T: 12, label: `${cfg.projectsTitle}. ${cfg.projectsSubtitle}`, draw: drawProjectsTitle },
-    ...projects.map((p, i) => ({ id: `project-${i + 1}`, w: 630, h: 392, T: 12 + (i % 2) * 0.5, label: `${p.name}: ${p.description} Tags: ${(p.tags || []).join(', ')}. Status: ${p.status}.`, draw: (c) => drawProject(c, ctx, p, grids[i]) })),
+    ...projects.map((p, i) => ({ id: `project-${i + 1}`, w: 630, h: Math.round(392 + grids[i].thumbH - 157.5), T: 12 + (i % 2) * 0.5, label: `${p.name}: ${p.description} Tags: ${(p.tags || []).join(', ')}. Status: ${p.status}.`, draw: (c) => drawProject(c, ctx, p, grids[i]) })),
     ...cfg.links.map((l, i) => ({ id: `link-${i + 1}`, w: 200, h: 64, T: 11 + (i % 3) * 0.5, label: `${l.label} link`, draw: (c) => drawLink(c, l, i) })),
     { id: 'footer', w: 1280, h: 180, T: 12, label: 'git push origin main. Everything up-to-date.', draw: drawFooter },
   ];
